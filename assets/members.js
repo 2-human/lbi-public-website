@@ -88,7 +88,7 @@
     auth = A.getAuth(app);
     var finishing = Promise.resolve();
     if (A.isSignInWithEmailLink(auth, location.href)) {
-      var email = localStorage.getItem(KEY) || window.prompt("Please confirm your email address");
+      var email = localStorage.getItem(KEY) || window.prompt(root.getAttribute("data-confirm") || "");
       finishing = A.signInWithEmailLink(auth, email || "", location.href).then(function () {
         localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname);
       }).catch(function (e) {

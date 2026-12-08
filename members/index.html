@@ -17,7 +17,7 @@
 <link rel="icon" href="../assets/brand/lbi-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -36,14 +36,14 @@
 </header>
 <main id="main">
 <section class="page-hero dark"><div class="wrap"><div><p class="eyebrow">Members</p><h1>Ask LBI's library</h1><p class="lede">For invited members: ask a question and get an answer drawn only from LBI's articles, podcast episodes and pages, with links to where each point comes from.</p></div></div></section>
-<section><div class="wrap narrow" id="members" data-api="https://lbi-assistant-77504637917.europe-west1.run.app" data-site="../">
+<section><div class="wrap narrow" id="members" data-api="https://lbi-assistant-77504637917.europe-west1.run.app" data-confirm="Please confirm your email address" data-site="../">
   <p id="m-loading">…</p>
   <div id="m-signin" hidden><h2>Sign in</h2><p>Enter the email address LBI invited. We will send you a link that signs you in; no password is needed.</p>
     <form class="form" id="m-signin-form"><label>Email<input id="m-email" type="email" autocomplete="email" required></label><button class="btn btn-primary" type="submit">Send me a sign-in link</button><p class="status err" id="m-signin-err" role="alert"></p></form></div>
   <div id="m-sent" hidden><h2>Check your email</h2><p>A sign-in link is on its way to <strong id="m-sent-to"></strong>.</p></div>
   <div id="m-denied" hidden><h2>This member area is by invitation</h2><p>This email address has not been invited yet. Ask LBI for an invitation and we will send you one.</p><p id="m-denied-why" class="status err"></p><div class="actions"><a class="btn btn-primary" href="../contact-us/">Ask LBI for an invitation</a><button class="btn btn-ghost" type="button" data-signout>Sign out</button></div></div>
   <div id="m-chat" hidden>
-    <div class="chat-head"><h2>Ask a question</h2><p class="who">Signed in as <span id="m-who"></span> · <button class="linklike" type="button" data-signout>Sign out</button></p></div>
+    <div class="chat-head"><h2>Ask a question</h2><p class="signed-in">Signed in as <span id="m-who"></span> · <button class="linklike" type="button" data-signout>Sign out</button></p></div>
     <p class="notice">Answers come only from the content of lbiconsulting.com. Your question is sent to LBI's assistant, which passes it with the matching extracts to Anthropic's Claude through OpenRouter to write the answer. Questions and answers are not stored; LBI keeps only a count of questions and their cost.</p>
     <div class="starters"><button class="chip" type="button" data-ask>What is strategy for, according to LBI?</button><button class="chip" type="button" data-ask>How does LBI work with leadership teams?</button><button class="chip" type="button" data-ask>What is mission command and why does it matter?</button></div>
     <div id="m-log" class="log" aria-live="polite"></div>
@@ -54,7 +54,7 @@
 <footer class="site">
   <div class="wrap">
     <div class="foot">
-      <a class="brand" href="../"><img src="../assets/brand/lbi-mark.png" alt="" width="38" height="38"><span>LBI Consulting</span></a>
+      <a class="brand" href="../" aria-label="LBI Consulting"><img src="../assets/brand/lbi-mark.png" alt="" width="38" height="38"><span>LBI Consulting</span></a>
       <nav aria-label="Footer"><a href="../what-we-do/">What we do</a><a href="../about-us/">About us</a><a href="../book/">Book</a><a href="../our-insights/">Our insights</a><a href="../strategymeetsreality-podcast/">Strategy Meets Reality Podcast</a><a href="../contact-us/">Contact us</a><a href="https://www.linkedin.com/company/lbiconsultingltd">LinkedIn</a></nav>
     </div>
     <div class="legal">

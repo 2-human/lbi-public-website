@@ -27,6 +27,7 @@ p{margin:0 0 1em;max-width:66ch}
 .dark p,.dark li{color:var(--on-navy-muted)}
 .dark .eyebrow{color:var(--green-lite)}
 .stone{background:var(--stone)}
+.stone .eyebrow{color:#2d5a2c}
 section{padding:104px 0}
 .lede{font-size:20px;line-height:1.6;color:var(--muted)}
 .skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--ink);padding:10px 14px;z-index:99}
@@ -227,6 +228,7 @@ footer.site{background:var(--navy);color:var(--on-navy-muted);padding:56px 0 40p
 .foot{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start}
 .foot nav{display:flex;flex-wrap:wrap;gap:22px}
 .foot a{text-decoration:none}
+.foot nav a{display:inline-block;padding:5px 0}
 .foot a:hover{color:#fff}
 .legal{margin-top:40px;padding-top:24px;border-top:1px solid #1d4651;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .legal nav{display:flex;gap:18px}
@@ -281,7 +283,7 @@ footer.site{background:var(--navy);color:var(--on-navy-muted);padding:56px 0 40p
 /* Member area */
 #members h2{font-size:30px;margin-bottom:14px}
 .chat-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
-.who{font-size:14px;color:var(--muted);margin:0}
+.signed-in{font-size:14px;color:var(--muted);margin:0}
 .linklike{background:none;border:0;padding:0;font:inherit;color:var(--green-ink);text-decoration:underline;cursor:pointer}
 .notice{font-size:14px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-width:none}
 .starters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
