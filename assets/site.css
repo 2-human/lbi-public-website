@@ -277,3 +277,28 @@ footer.site{background:var(--navy);color:var(--on-navy-muted);padding:56px 0 40p
 .person p{font-size:16px;line-height:1.6}
 .person-links{display:flex;gap:10px;margin:8px 0 0}
 .person-links img,.prose img.icon{width:26px;height:26px;margin:0;border-radius:4px;display:inline-block}
+
+/* Member area */
+#members h2{font-size:30px;margin-bottom:14px}
+.chat-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+.who{font-size:14px;color:var(--muted);margin:0}
+.linklike{background:none;border:0;padding:0;font:inherit;color:var(--green-ink);text-decoration:underline;cursor:pointer}
+.notice{font-size:14px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-width:none}
+.starters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:500 14px var(--sans);cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.log{display:flex;flex-direction:column;gap:16px;margin:24px 0}
+.msg{border-radius:10px;padding:16px 20px;max-width:100%}
+.msg p{margin:0 0 .7em;max-width:none}
+.msg p:last-child{margin-bottom:0}
+.msg.you{background:var(--navy);color:var(--on-navy);align-self:flex-end;max-width:80%}
+.msg.bot{background:#fff;border:1px solid var(--line)}
+.msg.err{border-color:#a3261b;color:#a3261b}
+.msg .typing{color:var(--muted)}
+.cite{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;font-weight:600;background:var(--stone);border-radius:4px;text-decoration:none;color:var(--ink);margin:0 1px;vertical-align:2px}
+.cite:hover{background:var(--green-lite)}
+.sources{margin:14px 0 0;padding:12px 0 0 1.4em;border-top:1px solid var(--line);font-size:14px}
+.sources li{margin:4px 0}
+.sources span{color:var(--muted)}
+.ask{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;position:sticky;bottom:0;background:var(--paper);padding:12px 0}
+.ask textarea{font:400 16px/1.5 var(--sans);padding:12px 14px;border:1px solid #9a9a8f;border-radius:var(--r);resize:vertical;width:100%}
