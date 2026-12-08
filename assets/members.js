@@ -82,7 +82,8 @@
     }).then(function () { btn.disabled = false; $("m-q").focus(); });
   }
 
-  Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]).then(function (m) {
+  // Firebase loads after the page has painted and loaded: the member page shows at once, sign-in follows
+  function boot() { Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]).then(function (m) {
     A = m[1];
     var app = m[0].initializeApp(CONFIG, "members");
     auth = A.getAuth(app);
@@ -127,5 +128,6 @@
     $("m-q").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("m-form").requestSubmit(); } });
     document.querySelectorAll("[data-signout]").forEach(function (b) { b.addEventListener("click", function () { A.signOut(auth).then(function () { turns = []; $("m-log").innerHTML = ""; }); }); });
     document.querySelectorAll("[data-ask]").forEach(function (b) { b.addEventListener("click", function () { if (!$("m-send").disabled) ask(b.textContent.trim()); }); });
-  }).catch(function () { $("m-loading").textContent = "The member area could not load. Please refresh the page."; });
+  }).catch(function () { $("m-loading").textContent = root.getAttribute("data-failed") || ""; }); }
+  if (document.readyState === "complete") boot(); else window.addEventListener("load", boot);
 })();
