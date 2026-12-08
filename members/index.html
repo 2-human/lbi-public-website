@@ -36,18 +36,24 @@
 </header>
 <main id="main">
 <section class="page-hero dark"><div class="wrap"><div><p class="eyebrow">Members</p><h1>Ask LBI's library</h1><p class="lede">For invited members: ask a question and get an answer drawn only from LBI's articles, podcast episodes and pages, with links to where each point comes from.</p></div></div></section>
-<section><div class="wrap narrow" id="members" data-api="https://lbi-assistant-77504637917.europe-west1.run.app" data-confirm="Please confirm your email address" data-failed="The member area could not load. Please refresh the page." data-site="../">
+<section class="m-section"><div class="wrap narrow" id="members" data-api="https://lbi-assistant-77504637917.europe-west1.run.app" data-confirm="Please confirm your email address" data-failed="The member area could not load. Please refresh the page." data-writing="Writing the answer…" data-answered="Answer shown in the main column" data-show="Show this answer" data-sources-title="Where this comes from" data-site="../">
   <p id="m-loading">…</p>
   <div id="m-signin" hidden><h2>Sign in</h2><p>Enter the email address LBI invited. We will send you a link that signs you in; no password is needed.</p>
     <form class="form" id="m-signin-form"><label>Email<input id="m-email" type="email" autocomplete="email" required></label><button class="btn btn-primary" type="submit">Send me a sign-in link</button><p class="status err" id="m-signin-err" role="alert"></p></form></div>
   <div id="m-sent" hidden><h2>Check your email</h2><p>A sign-in link is on its way to <strong id="m-sent-to"></strong>.</p></div>
   <div id="m-denied" hidden><h2>This member area is by invitation</h2><p>This email address has not been invited yet. Ask LBI for an invitation and we will send you one.</p><p id="m-denied-why" class="status err"></p><div class="actions"><a class="btn btn-primary" href="../contact-us/">Ask LBI for an invitation</a><button class="btn btn-ghost" type="button" data-signout>Sign out</button></div></div>
-  <div id="m-chat" hidden>
-    <div class="chat-head"><h2>Ask a question</h2><p class="signed-in">Signed in as <span id="m-who"></span> · <button class="linklike" type="button" data-signout>Sign out</button></p></div>
-    <p class="notice">Answers come only from the content of lbiconsulting.com. Your question is sent to LBI's assistant, which passes it with the matching extracts to Anthropic's Claude through OpenRouter to write the answer. Questions and answers are not stored; LBI keeps only a count of questions and their cost.</p>
-    <div class="starters"><button class="chip" type="button" data-ask>What is strategy for, according to LBI?</button><button class="chip" type="button" data-ask>How does LBI work with leadership teams?</button><button class="chip" type="button" data-ask>What is mission command and why does it matter?</button></div>
-    <div id="m-log" class="log" aria-live="polite"></div>
-    <form id="m-form" class="ask"><label class="visually-hidden" for="m-q">Your question</label><textarea id="m-q" rows="2" maxlength="1500" placeholder="Your question"></textarea><button class="btn btn-primary" id="m-send" type="submit">Ask</button></form>
+  <div id="m-chat" class="m-app" hidden>
+    <div class="m-main" id="m-main">
+      <div id="m-empty"><p class="eyebrow">Members</p><h1>Ask LBI's library</h1><p class="lede">For invited members: ask a question and get an answer drawn only from LBI's articles, podcast episodes and pages, with links to where each point comes from.</p><p class="notice">Answers come only from the content of lbiconsulting.com. Your question is sent to LBI's assistant, which passes it with the matching extracts to Anthropic's Claude through OpenRouter to write the answer. Questions and answers are not stored; LBI keeps only a count of questions and their cost.</p>
+        <p class="m-try">Try one of these:</p><div class="starters"><button class="chip" type="button" data-ask>What is strategy for, according to LBI?</button><button class="chip" type="button" data-ask>How does LBI work with leadership teams?</button><button class="chip" type="button" data-ask>What is mission command and why does it matter?</button></div></div>
+      <article id="m-result" class="m-result" hidden><p class="eyebrow">Your question</p><h2 id="m-rq"></h2><div id="m-answer" class="answer" aria-live="polite"></div><div id="m-sources" class="m-sources" hidden></div></article>
+    </div>
+    <aside class="m-side" id="m-side" aria-label="Conversation">
+      <button class="m-handle" type="button" aria-expanded="true" aria-controls="m-log"><span aria-hidden="true"></span><span class="visually-hidden">Show or hide the conversation</span></button>
+      <div class="m-side-head"><h2>Conversation</h2><p class="signed-in">Signed in as <span id="m-who"></span> · <button class="linklike" type="button" data-signout>Sign out</button></p></div>
+      <div id="m-log" class="log"></div>
+      <form id="m-form" class="ask"><label class="visually-hidden" for="m-q">Your question</label><textarea id="m-q" rows="2" maxlength="1500" placeholder="Your question"></textarea><button class="btn btn-primary" id="m-send" type="submit">Ask</button></form>
+    </aside>
   </div>
 </div></section>
 </main>

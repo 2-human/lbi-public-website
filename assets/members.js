@@ -16,8 +16,13 @@
   var SITE = root.getAttribute("data-site");   // relative path to the site root, for source links
   var KEY = "lbi-signin-email";
   var $ = function (id) { return document.getElementById(id); };
-  var show = function (id) { ["m-loading", "m-signin", "m-sent", "m-denied", "m-chat"].forEach(function (x) { $(x).hidden = x !== id; }); };
-  var auth, A, turns = [];
+  var T = function (k) { return root.getAttribute("data-" + k) || ""; };
+  var show = function (id) {
+    ["m-loading", "m-signin", "m-sent", "m-denied", "m-chat"].forEach(function (x) { $(x).hidden = x !== id; });
+    document.body.classList.toggle("app-mode", id === "m-chat");   // signed in: answers in the main column, chat in the drawer
+  };
+  var narrow = window.matchMedia("(max-width:768px)");
+  var auth, A, turns = [], results = [];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // a small, safe Markdown: paragraphs, **bold**, *italic*, lists; [n] become links once the sources are known
@@ -36,15 +41,40 @@
     }).join("");
   }
 
-  function add(role, html) {
-    var d = document.createElement("div"); d.className = "msg " + role; d.innerHTML = html;
+  function add(role, html, tag) {
+    var d = document.createElement(tag || "div"); d.className = "msg " + role; d.innerHTML = html;
     $("m-log").appendChild(d); d.scrollIntoView({ block: "end", behavior: "smooth" }); return d;
+  }
+
+  function sourceCards(sources) {
+    return "<h3>" + esc(T("sources-title")) + '</h3><ol class="sources">' + sources.map(function (s) {
+      return '<li><a href="' + SITE + s.path.replace(/^\//, "") + '/"><b>' + s.n + "</b><span>" + esc(s.title) + (s.heading ? "<small>" + esc(s.heading) + "</small>" : "") + "</span></a></li>";
+    }).join("") + "</ol>";
+  }
+
+  // the main column shows one answer at a time: the newest, or the one picked in the drawer
+  function display(i) {
+    var r = results[i]; if (!r) return;
+    $("m-empty").hidden = true; $("m-result").hidden = false;
+    $("m-rq").textContent = r.q;
+    var a = $("m-answer");
+    a.className = "answer" + (r.err ? " err" : "");
+    a.innerHTML = r.err ? "<p>" + esc(r.err) + "</p>" : (r.text ? render(r.text, r.done ? r.sources : null) : '<p class="typing">' + esc(T("writing")) + "</p>");
+    var src = $("m-sources"), has = r.done && !r.err && r.sources.length;
+    src.hidden = !has; src.innerHTML = has ? sourceCards(r.sources) : "";
+    results.forEach(function (x) { if (x.item) { if (x === r) x.item.setAttribute("aria-current", "true"); else x.item.removeAttribute("aria-current"); } });
+    if (r.shown !== i) { r.shown = i; $("m-main").scrollTop = 0; }
   }
 
   function ask(q) {
     turns.push({ role: "user", content: q });
     add("you", "<p>" + esc(q) + "</p>");
-    var out = add("bot", '<p class="typing">…</p>'), text = "", sources = null;
+    var i = results.length, r = { q: q, text: "", sources: [], done: false, err: "" };
+    results.push(r);
+    r.item = add("bot", "<p>" + esc(T("writing")) + "</p>", "button");
+    r.item.type = "button"; r.item.disabled = true; r.item.setAttribute("aria-label", T("show") + ": " + q);
+    r.item.addEventListener("click", function () { display(i); if (narrow.matches) fold(true); });
+    display(i);
     var btn = $("m-send"); btn.disabled = true;
     return auth.currentUser.getIdToken().then(function (token) {
       return fetch(API + "/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: turns.slice(-6) }) });
@@ -52,16 +82,16 @@
       if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || "The assistant could not answer just now. Please try again."); });
       var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
       function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) return;
-          buf += dec.decode(r.value, { stream: true });
-          var i;
-          while ((i = buf.indexOf("\n")) >= 0) {
-            var line = buf.slice(0, i); buf = buf.slice(i + 1);
+        return reader.read().then(function (x) {
+          if (x.done) return;
+          buf += dec.decode(x.value, { stream: true });
+          var k;
+          while ((k = buf.indexOf("\n")) >= 0) {
+            var line = buf.slice(0, k); buf = buf.slice(k + 1);
             if (!line.trim()) continue;
             var ev; try { ev = JSON.parse(line); } catch (e) { continue; }
-            if (ev.type === "text") { text += ev.text; out.innerHTML = render(text, null); }
-            else if (ev.type === "sources") sources = ev.sources;
+            if (ev.type === "text") { r.text += ev.text; display(i); }
+            else if (ev.type === "sources") r.sources = ev.sources || [];
             else if (ev.type === "error") throw new Error(ev.message);
           }
           return pump();
@@ -69,17 +99,22 @@
       }
       return pump();
     }).then(function () {
-      out.innerHTML = render(text, sources || []);
-      if (sources && sources.length) {
-        out.insertAdjacentHTML("beforeend", '<ol class="sources">' + sources.map(function (s) {
-          return '<li value="' + s.n + '"><a href="' + SITE + s.path.replace(/^\//, "") + '/">' + esc(s.title) + "</a>" + (s.heading ? " <span>· " + esc(s.heading) + "</span>" : "") + "</li>";
-        }).join("") + "</ol>");
-      }
-      turns.push({ role: "assistant", content: text });
+      r.done = true; turns.push({ role: "assistant", content: r.text });
+      r.item.innerHTML = "<p>" + esc(T("answered")) + "</p>";
     }).catch(function (e) {
-      turns.pop();
-      out.className = "msg bot err"; out.innerHTML = "<p>" + esc(e.message) + "</p>";
-    }).then(function () { btn.disabled = false; $("m-q").focus(); });
+      turns.pop(); r.done = true; r.err = e.message;
+      r.item.className = "msg bot err"; r.item.innerHTML = "<p>" + esc(e.message) + "</p>";
+    }).then(function () {
+      r.item.disabled = false; display(i);
+      btn.disabled = false;
+      if (narrow.matches) fold(true); else $("m-q").focus();   // on a phone, fold the sheet so the answer is in view
+    });
+  }
+
+  // phone: the drawer is a bottom sheet that folds down to the question box
+  function fold(on) {
+    $("m-side").classList.toggle("collapsed", on);
+    document.querySelector(".m-handle").setAttribute("aria-expanded", String(!on));
   }
 
   // Firebase loads after the page has painted and loaded: the member page shows at once, sign-in follows
@@ -126,7 +161,9 @@
       $("m-q").value = ""; ask(q);
     });
     $("m-q").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("m-form").requestSubmit(); } });
-    document.querySelectorAll("[data-signout]").forEach(function (b) { b.addEventListener("click", function () { A.signOut(auth).then(function () { turns = []; $("m-log").innerHTML = ""; }); }); });
+    document.querySelectorAll("[data-signout]").forEach(function (b) { b.addEventListener("click", function () { A.signOut(auth).then(function () { turns = []; results = []; $("m-log").innerHTML = ""; $("m-result").hidden = true; $("m-empty").hidden = false; }); }); });
+    document.querySelector(".m-handle").addEventListener("click", function () { fold(!$("m-side").classList.contains("collapsed")); });
+    if (narrow.matches) fold(true);
     document.querySelectorAll("[data-ask]").forEach(function (b) { b.addEventListener("click", function () { if (!$("m-send").disabled) ask(b.textContent.trim()); }); });
   }).catch(function () { $("m-loading").textContent = root.getAttribute("data-failed") || ""; }); }
   if (document.readyState === "complete") boot(); else window.addEventListener("load", boot);
