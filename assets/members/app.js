@@ -2,12 +2,12 @@
 // column for whatever is open, and the conversation drawer on the right. The page holds no data: Resources come from
 // the public site's own index, everything personal from Firestore (rules: the member's own company and conversations)
 // and the lbi-assistant service (which checks the sign-in itself).
-import { $, esc } from "./md.js";
-import * as chat from "./chat.js";
-import * as resources from "./resources.js";
-import * as conversations from "./conversations.js";
-import * as uploads from "./uploads.js";
-import * as account from "./account.js";
+import { $, esc } from "./md.js?v=dc45cd6615";
+import * as chat from "./chat.js?v=dc45cd6615";
+import * as resources from "./resources.js?v=dc45cd6615";
+import * as conversations from "./conversations.js?v=dc45cd6615";
+import * as uploads from "./uploads.js?v=dc45cd6615";
+import * as account from "./account.js?v=dc45cd6615";
 
 const T = JSON.parse($("m-text").textContent);
 const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";

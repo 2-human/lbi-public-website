@@ -2,7 +2,7 @@
 // (tenants/{tenant}/conversations/{id}/messages, the member's own only). Two kinds of message go out:
 //   Assistant: POST /chat streams an answer into the main column; the service stores question and answer.
 //   LBI team:  POST /messages stores a message for LBI's people; their replies appear here as they are written.
-import { $, esc, render, sourceCards } from "./md.js";
+import { $, esc, render, sourceCards } from "./md.js?v=dc45cd6615";
 
 let ctx, T, convId = null, unsub = null, unsubConv = null, msgs = [], live = null, mode = "assistant", busy = false;
 const narrow = window.matchMedia("(max-width:900px)");
