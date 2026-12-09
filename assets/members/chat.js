@@ -65,7 +65,12 @@ export function open(id) {
       }
       draw();
       if (first) { first = false; resolve(); }
-    }, () => { open(null); resolve(); });   // gone or not ours: start fresh
+    }, (e) => {
+      // not ours or gone: start fresh; anything else (offline, an index still building) keeps the conversation
+      if (e && e.code === "permission-denied") open(null);
+      else console.warn("[chat] messages", e && e.code);
+      resolve();
+    });
   });
 }
 
