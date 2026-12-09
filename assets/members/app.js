@@ -80,7 +80,7 @@ menu.addEventListener("click", () => { const o = $("m-nav").classList.toggle("op
 async function boot() {
   const [appM, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
   const app = appM.initializeApp(CONFIG, "members");
-  Object.assign(ctx, { A, F, auth: A.getAuth(app), db: F.getFirestore(app), app });
+  Object.assign(ctx, { A, F, auth: A.getAuth(app), db: F.getFirestore(app), app, SDK });
 
   let finishing = Promise.resolve();
   if (A.isSignInWithEmailLink(ctx.auth, location.href)) {

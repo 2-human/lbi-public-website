@@ -12,7 +12,8 @@ export const fmtWhen = (ms) => {
 };
 
 // where a source opens inside the member app: LBI pages in Resources, a client's own document in Your uploads
-export const sourceHref = (s) => s.type === "upload" ? "#/uploads/doc/" + encodeURIComponent(s.doc || "") : "#/read" + s.path;
+export const sourceHref = (s) => (s.path || "").startsWith("upload:") ? "#/uploads/doc/" + encodeURIComponent(s.path.slice(7))
+  : (s.path || "").startsWith("library:") ? "#/read/library/" + encodeURIComponent(s.path.slice(8)) : "#/read" + s.path;
 
 // **bold**, *italic*, lists and paragraphs; [n] becomes a link once the sources are known
 export function render(text, sources) {
