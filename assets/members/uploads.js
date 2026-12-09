@@ -2,8 +2,8 @@
 // docs), the files in Storage (tenants/{company}/uploads/{doc}/{file}); the rules let a member touch only their own
 // company. The ingest service turns each file into Markdown, search passages and graph links; a document's text is
 // read back through the chat service (/docs/{id}), never straight from the private bucket.
-import { esc, render, fmtDate } from "./md.js?v=7fedaa9bd9";
-import * as chat from "./chat.js?v=7fedaa9bd9";
+import { esc, render, fmtDate } from "./md.js?v=5e35ee4ced";
+import * as chat from "./chat.js?v=5e35ee4ced";
 
 const EXT = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword",
   odt: "application/vnd.oasis.opendocument.text", rtf: "application/rtf", txt: "text/plain", md: "text/markdown" };
@@ -169,13 +169,17 @@ async function mapView(ctx, main) {
   }
   const N = [...nodes.values()], box = document.getElementById("m-map"); if (!box) return;
   if (!N.length) { box.innerHTML = `<p class="m-empty">${esc(T.noDocs)}</p>`; return; }
-  for (let it = 0; it < 300; it++) {
-    for (const a of N) for (const b of N) if (a !== b) { const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01, f = 900 / d2; a.vx += dx * f / 30; a.vy += dy * f / 30; }
-    for (const [i, j] of edges) { const a = nodes.get(i), b = nodes.get(j), dx = b.x - a.x, dy = b.y - a.y, f = 0.02; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
-    for (const a of N) { a.vx -= a.x * 0.01; a.vy -= a.y * 0.01; a.x += a.vx * 0.5; a.y += a.vy * 0.5; a.vx *= 0.6; a.vy *= 0.6; }
+  // repulsion between every pair, springs of about 170 units along the links, a weak pull to the centre; labels sit to
+  // the right, so nodes are pushed apart more sideways than up and down
+  for (let it = 0; it < 400; it++) {
+    for (const a of N) for (const b of N) if (a !== b) { const dx = a.x - b.x, dy = (a.y - b.y) * 2.2, d2 = dx * dx + dy * dy + 1, f = 26000 / d2 / Math.sqrt(d2); a.vx += dx * f; a.vy += dy * f; }
+    for (const [i, j] of edges) { const a = nodes.get(i), b = nodes.get(j), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = 0.04 * (d - 170) / d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
+    for (const a of N) { a.vx -= a.x * 0.004; a.vy -= a.y * 0.004; a.x += a.vx * 0.5; a.y += a.vy * 0.5; a.vx *= 0.6; a.vy *= 0.6; }
   }
-  const xs = N.map((n) => n.x), ys = N.map((n) => n.y), pad = 90;
-  const [x0, x1, y0, y1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...ys) - 40, Math.max(...ys) + 40];
+  const xs = N.map((n) => n.x), ys = N.map((n) => n.y);
+  let [x0, x1, y0, y1] = [Math.min(...xs) - 40, Math.max(...xs) + 260, Math.min(...ys) - 30, Math.max(...ys) + 30];
+  if (x1 - x0 < 960) { const c = (x0 + x1) / 2; x0 = c - 480; x1 = c + 480; }   // never zoomed in so far that labels grow
+  if (y1 - y0 < 480) { const c = (y0 + y1) / 2; y0 = c - 240; y1 = c + 240; }
   const short = (s) => (s.length > 34 ? s.slice(0, 33) + "…" : s);
   box.innerHTML = `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="${esc(T.graphTitle)}">
     ${edges.map(([i, j]) => { const a = nodes.get(i), b = nodes.get(j); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="e"/>`; }).join("")}

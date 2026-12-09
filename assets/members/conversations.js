@@ -1,6 +1,6 @@
 // Conversations: every thread the member has had, with the assistant and with LBI's team, newest first (live).
-import { $, esc, render, sourceCards, fmtWhen } from "./md.js?v=7fedaa9bd9";
-import * as chat from "./chat.js?v=7fedaa9bd9";
+import { $, esc, render, sourceCards, fmtWhen } from "./md.js?v=5e35ee4ced";
+import * as chat from "./chat.js?v=5e35ee4ced";
 
 let threads = [], ready = null;
 export function watch(ctx) {

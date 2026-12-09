@@ -1,7 +1,7 @@
 // Resources: LBI's articles, podcast episodes and videos (the public site's own index, members/resources.json), and
 // the member-only shelves, white papers and strategy templates (Firestore library/, Storage library/, members only).
-import { esc, fmtDate, render } from "./md.js?v=7fedaa9bd9";
-import * as chat from "./chat.js?v=7fedaa9bd9";
+import { esc, fmtDate, render } from "./md.js?v=5e35ee4ced";
+import * as chat from "./chat.js?v=5e35ee4ced";
 
 const SHELVES = {
   articles: { title: "articles", from: "site", pick: (i) => i.kind === "article" },

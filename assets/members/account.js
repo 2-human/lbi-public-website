@@ -1,6 +1,6 @@
 // Account: Profile, Access, Billing. Everything comes from the chat service's /account, for the signed-in member's own
 // company only (the token's tenant). Plans and invoices are recorded by LBI's staff in the hub; no payments are taken.
-import { esc, fmtDate } from "./md.js?v=7fedaa9bd9";
+import { esc, fmtDate } from "./md.js?v=5e35ee4ced";
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const size = (b) => (b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + " GB" : b >= 1024 ** 2 ? (b / 1024 ** 2).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 const money = (n, cur) => { try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: cur || "GBP" }).format(n); } catch { return n + " " + (cur || ""); } };

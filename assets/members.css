@@ -175,7 +175,7 @@
 .m-map{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
 .m-map svg{width:100%;height:auto;max-height:70vh;display:block}
 .m-map .e{stroke:#c9d3cf;stroke-width:1.2}
-.m-map .n text{font:12px var(--sans);fill:var(--ink)}
+.m-map .n text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .m-map .doc circle{fill:var(--navy)}
 .m-map .page circle{fill:var(--green)}
 .m-map .topic circle{fill:#fff;stroke:var(--green-ink);stroke-width:2}
