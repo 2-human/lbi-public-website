@@ -3,7 +3,7 @@
 // or the assistant, simply appears here with their name on it. The conversation document carries the state shown:
 //   mode "host"    a host is in the thread; pending.dueAt is when the assistant answers if no host has
 //   claim          the assistant is writing · feedback { on, state }: the question under the assistant's answer
-import { $, esc, render, sourceCards, norm } from "./md.js?v=be92511405";
+import { $, esc, render, sourceCards, norm } from "./md.js?v=c8762a4e13";
 
 let ctx, T, convId = null, unsub = null, unsubConv = null, msgs = [], conv = null, live = null, busy = false, tick = null, skew = 0;
 const narrow = window.matchMedia("(max-width:900px)"), CLAIM_MS = 150000;
@@ -141,7 +141,7 @@ async function post(body) {
         let ev; try { ev = JSON.parse(line); } catch { continue; }
         if (ev.type === "conversation") { stored = true; if (ev.id !== convId) { await open(ev.id); live = mine; draw(); } }
         else if (ev.type === "text") { if (!mine.text) { mine.text = ev.text; if (live === mine) ctx.go("#/answer/live"); } else mine.text += ev.text; paintLive(); }
-        else if (ev.type === "sources") { mine.sources = ev.sources || []; mine.id = ev.messageId; }
+        else if (ev.type === "sources") { mine.sources = ev.sources || []; mine.more = ev.more || []; mine.id = ev.messageId; }
         else if (ev.type === "waiting" || ev.type === "dropped" || ev.type === "cap") quiet = true;   // a host's thread: the listener brings what comes next
         else if (ev.type === "error") throw new Error(ev.message);
       }
@@ -158,11 +158,11 @@ async function post(body) {
 
 function paintLive() {
   if (location.hash !== "#/answer/live" || !live) return;
-  answerView(ctx.main, live.q, live.err ? "" : live.text, live.done ? live.sources : null, live.err);
+  answerView(ctx.main, live.q, live.err ? "" : live.text, live.done ? live.sources : null, live.err, live.more);
 }
-function answerView(main, q, text, sources, err) {
+function answerView(main, q, text, sources, err, more) {
   main.innerHTML = `<article class="m-result">${q ? `<p class="eyebrow">${esc(T.questionLabel)}</p><h1 class="m-q">${esc(q)}</h1>` : ""}<p class="eyebrow">${esc(T.assistant)}</p>
-    <div class="answer${err ? " err" : ""}">${err ? `<p>${esc(err)}</p>` : text ? render(text, sources) : `<p class="typing">${esc(T.writing)}</p>`}</div>${sources ? sourceCards(T, sources) : ""}</article>`;
+    <div class="answer${err ? " err" : ""}">${err ? `<p>${esc(err)}</p>` : text ? render(text, sources) : `<p class="typing">${esc(T.writing)}</p>`}</div>${sources ? sourceCards(T, sources, more) : ""}</article>`;
 }
 // #/answer/live, or #/answer/{conversation}/{message}: above the answer, the member's messages it answers
 export async function showAnswer(main, cid, mid) {
@@ -170,5 +170,5 @@ export async function showAnswer(main, cid, mid) {
   if (cid !== convId) await open(cid);
   const i = msgs.findIndex((m) => m.id === mid); if (i < 0) return ctx.go("#/conversations");
   const before = msgs.slice(0, i), q = []; for (let k = before.length - 1; k >= 0; k--) { if (before[k].from === "member") q.unshift(before[k].text); else if (q.length) break; }
-  answerView(main, q.join("\n"), msgs[i].text, msgs[i].sources || [], ""); draw();
+  answerView(main, q.join("\n"), msgs[i].text, msgs[i].sources || [], "", msgs[i].more); draw();
 }

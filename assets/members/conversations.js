@@ -1,6 +1,6 @@
 // Conversations: every thread the member has had, newest first (live), and one thread read in full with who wrote what.
-import { $, esc, render, sourceCards, fmtWhen, norm } from "./md.js?v=be92511405";
-import * as chat from "./chat.js?v=be92511405";
+import { $, esc, render, sourceCards, fmtWhen, norm } from "./md.js?v=c8762a4e13";
+import * as chat from "./chat.js?v=c8762a4e13";
 
 let threads = [], ready = null;
 export function watch(ctx) {
@@ -30,7 +30,7 @@ export async function transcript(ctx, main, id) {
   const [c, s] = await Promise.all([F.getDoc(F.doc(db, base)), F.getDocs(F.query(F.collection(db, base + "/messages"), F.where("owner", "==", ctx.user.uid), F.orderBy("at")))]);
   if (!c.exists()) return ctx.go("#/conversations");
   const turns = s.docs.map((d) => norm(d.data())).map((m) => {
-    if (m.from === "assistant") return `<div class="m-turn bot"><p class="who">${esc(T.assistant)} · ${fmtWhen(m.at)}</p><div class="answer">${render(m.text, m.sources || [])}</div>${sourceCards(T, m.sources)}</div>`;
+    if (m.from === "assistant") return `<div class="m-turn bot"><p class="who">${esc(T.assistant)} · ${fmtWhen(m.at)}</p><div class="answer">${render(m.text, m.sources || [])}</div>${sourceCards(T, m.sources, m.more)}</div>`;
     if (m.from === "note") return `<p class="m-turn note">${esc(m.kind === "cap" ? T.noteCap : T.noteHandback)}</p>`;
     if (m.from === "host") return `<div class="m-turn host"><p class="who">${esc(m.fromName || T.host)} · ${fmtWhen(m.at)}</p><div class="body">${render(m.text)}</div></div>`;
     return `<div class="m-turn member"><p class="who">${esc(T.you)} · ${fmtWhen(m.at)}</p><div class="body">${esc(m.text)}</div></div>`;

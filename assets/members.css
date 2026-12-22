@@ -241,3 +241,11 @@
 .m-next li a{font-weight:600;overflow-wrap:anywhere}
 .m-next li span{margin-left:10px;font-size:12px;color:var(--muted)}
 .m-next li p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+
+.m-more{margin-top:26px;max-width:760px}
+.m-more h3{font:600 14px/1.2 var(--sans);color:var(--muted);margin:0 0 6px}
+.m-more p{font-size:14px;margin:0 0 10px}
+.m-more ul{list-style:none;margin:0;padding:0}
+.m-more li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.m-more small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.m-more summary{cursor:pointer;padding:10px 0;font-size:15px;border-top:1px solid var(--line)}

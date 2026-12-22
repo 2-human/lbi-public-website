@@ -3,8 +3,8 @@
 //   { key, label, types: [..] } pieces of those types · { video: true } pieces with a video
 //   { library: true } the member library, or one kind of it with "kind"
 // A piece with page: true is a page of this site and opens here; any other piece shows its summary and links out.
-import { esc, fmtDate, render } from "./md.js?v=be92511405";
-import * as chat from "./chat.js?v=be92511405";
+import { esc, fmtDate, render } from "./md.js?v=c8762a4e13";
+import * as chat from "./chat.js?v=c8762a4e13";
 
 let index = null;
 const items = (ctx) => index ||= fetch(ctx.SITE + "members/resources.json").then((r) => r.json()).then((j) => j.items);

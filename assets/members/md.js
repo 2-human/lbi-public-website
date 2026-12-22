@@ -36,8 +36,16 @@ export function render(text, sources) {
   }).join("");
 }
 
-export function sourceCards(T, sources) {
+// what else there is on the subject, found but not used in the answer; a piece known by title only opens at its own address
+function moreList(T, sources, more) {
+  if (!more || !more.length) return "";
+  const used = new Set(sources.filter((s) => !/^(upload:|library:|\/site\/)/.test(s.path || "")).map((s) => s.path)).size, fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const item = (p) => `<li><a href="${p.titleOnly && p.url ? esc(p.url) + '" target="_blank" rel="noopener' : sourceHref(p)}">${esc(p.title)}</a><small>${[fmtDate(p.date), p.titleOnly ? T.titleOnly : ""].filter(Boolean).map(esc).join(" · ")}</small></li>`;
+  const list = [...more].sort((a, b) => (a.titleOnly ? 1 : 0) - (b.titleOnly ? 1 : 0));
+  return `<div class="m-more"><h3>${esc(T.moreTitle)}</h3><p class="m-muted">${esc(fill(T.moreCount, { all: more.length + used, used }))}</p><ul>${list.slice(0, 5).map(item).join("")}</ul>${list.length > 5 ? `<details><summary>${esc(fill(T.moreShow, { n: list.length }))}</summary><ul>${list.slice(5).map(item).join("")}</ul></details>` : ""}</div>`;
+}
+export function sourceCards(T, sources, more) {
   if (!sources || !sources.length) return "";
   return `<div class="m-sources"><h3>${esc(T.sourcesTitle)}</h3><ol class="sources">${sources.map((s) =>
-    `<li><a href="${sourceHref(s)}"><b>${s.n}</b><span>${esc(s.title)}${s.heading ? `<small>${esc(s.heading)}</small>` : ""}</span></a></li>`).join("")}</ol></div>`;
+    `<li><a href="${sourceHref(s)}"><b>${s.n}</b><span>${esc(s.title)}${s.heading ? `<small>${esc(s.heading)}</small>` : ""}</span></a></li>`).join("")}</ol></div>${moreList(T, sources, more)}`;
 }
