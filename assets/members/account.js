@@ -1,9 +1,10 @@
 // Account: Profile, Access, Billing. Everything comes from the chat service's /account, for the signed-in member's own
-// company only (the token's tenant). Plans and invoices are recorded by LBI's staff in the hub; no payments are taken.
-import { esc, fmtDate } from "./md.js?v=5e35ee4ced";
+// company only (the token's tenant). Plans are recorded by the staff in the hub; no payments are taken.
+import { esc, fmtDate } from "./md.js?v=7c6534b07a";
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const size = (b) => (b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + " GB" : b >= 1024 ** 2 ? (b / 1024 ** 2).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
-const money = (n, cur) => { try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: cur || "GBP" }).format(n); } catch { return n + " " + (cur || ""); } };
+const T = JSON.parse(document.getElementById("m-text").textContent);
+const money = (n, cur) => { try { return new Intl.NumberFormat(document.documentElement.lang || "en", { style: "currency", currency: cur || T.currency }).format(n); } catch { return n + " " + (cur || ""); } };
 
 export async function view(ctx, main, parts = []) {
   const T = ctx.T, part = parts[0] || "profile";
@@ -58,7 +59,7 @@ function access(ctx, main, head, a) {
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = fill(T.requestText, { name: f.elements.name.value.trim(), email: f.elements.email.value.trim() });
-    const r = await ctx.authed("/messages", { method: "POST", body: JSON.stringify({ text }) });
+    const r = await ctx.authed("/chat", { method: "POST", body: JSON.stringify({ question: text }) });
     main.querySelector("#m-request-status").textContent = r.ok ? T.requestSent : T.saveFailed;
     if (r.ok) f.reset();
   });

@@ -1,24 +1,17 @@
-// LBI member app: email-link sign-in (invited accounts only), then a three-part app: left navigation, the main
+// Member app: email-link sign-in (invited accounts only), then a three-part app: left navigation, the main
 // column for whatever is open, and the conversation drawer on the right. The page holds no data: Resources come from
 // the public site's own index, everything personal from Firestore (rules: the member's own company and conversations)
-// and the lbi-assistant service (which checks the sign-in itself).
-import { $, esc } from "./md.js?v=5e35ee4ced";
-import * as chat from "./chat.js?v=5e35ee4ced";
-import * as resources from "./resources.js?v=5e35ee4ced";
-import * as conversations from "./conversations.js?v=5e35ee4ced";
-import * as uploads from "./uploads.js?v=5e35ee4ced";
-import * as account from "./account.js?v=5e35ee4ced";
+// and the chat service (which checks the sign-in itself).
+import { $, esc } from "./md.js?v=7c6534b07a";
+import * as chat from "./chat.js?v=7c6534b07a";
+import * as resources from "./resources.js?v=7c6534b07a";
+import * as conversations from "./conversations.js?v=7c6534b07a";
+import * as uploads from "./uploads.js?v=7c6534b07a";
+import * as account from "./account.js?v=7c6534b07a";
 
 const T = JSON.parse($("m-text").textContent);
 const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
-const CONFIG = {
-  apiKey: "AIzaSyD3s7QFj-0K6lw2Fv2xQxrdN4ZqxB2eOc4",
-  authDomain: "lbi-consulting-hub.firebaseapp.com",
-  projectId: "lbi-consulting-hub",
-  storageBucket: "lbi-consulting-hub.firebasestorage.app",
-  appId: "1:77504637917:web:9e1c197337ecb0799b6434",
-};
-const KEY = "lbi-signin-email";
+const KEY = T.id + "-signin-email";   // the proposal sites share one address, so every key carries the hub's id
 const STAFF = ["admin", "team"];
 
 // everything the views share
@@ -38,11 +31,11 @@ function showGate(id) {
 // ---- router: #/section/... -----------------------------------------------------------------------------------------
 const views = {
   home: (main) => {
-    main.innerHTML = `<p class="eyebrow">${esc(T.home)}</p><h1>${esc(T.membersTitle)}</h1><p class="lede">${esc(T.homeLede)}</p><p class="notice">${esc(T.notice)}</p>
-      <p class="m-try">${esc(T.tryThese)}</p><div class="starters">${T.starters.map((q) => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>`;
-    main.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => chat.ask(b.textContent.trim())));
+    main.innerHTML = `<h1>${esc(T.homeTitle)}</h1><p class="lede">${esc(T.homeLede)}</p>
+      <h2 class="m-try">${esc(T.tryThese)}</h2><div class="starters">${T.starters.map((q) => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div><p class="notice">${esc(T.notice)}</p>`;
+    main.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => chat.ask(b.textContent)));
   },
-  resources: (main, parts) => resources.shelf(ctx, main, parts[0] || "articles"),
+  resources: (main, parts) => resources.shelf(ctx, main, parts[0]),
   read: (main, parts) => resources.read(ctx, main, "/" + parts.join("/")),
   answer: (main, parts) => chat.showAnswer(main, parts[0], parts[1]),
   conversations: (main, parts) => parts[0] ? conversations.transcript(ctx, main, parts[0]) : conversations.list(ctx, main),
@@ -79,8 +72,13 @@ menu.addEventListener("click", () => { const o = $("m-nav").classList.toggle("op
 // ---- boot: Firebase loads after the page has painted -----------------------------------------------------------------
 async function boot() {
   const [appM, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
-  const app = appM.initializeApp(CONFIG, "members");
+  const app = appM.initializeApp(T.firebase, "members");
   Object.assign(ctx, { A, F, auth: A.getAuth(app), db: F.getFirestore(app), app, SDK });
+  // on this Mac only, with ?emulators in the address: the local Firebase emulators and the local service
+  if (location.hostname === "localhost" && (new URLSearchParams(location.search).has("emulators") || sessionStorage.getItem("emulators"))) {
+    sessionStorage.setItem("emulators", "1"); ctx.API = "http://localhost:8787"; window.memberTest = ctx;
+    A.connectAuthEmulator(ctx.auth, `http://localhost:${T.emulators.auth}`, { disableWarnings: true }); F.connectFirestoreEmulator(ctx.db, "localhost", T.emulators.firestore);
+  }
 
   let finishing = Promise.resolve();
   if (A.isSignInWithEmailLink(ctx.auth, location.href)) {
@@ -89,8 +87,8 @@ async function boot() {
       localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname);
     }).catch((e) => {
       history.replaceState(null, "", location.pathname);
-      $("m-denied-why").textContent = /admin-restricted|user-disabled|user-not-found/.test(e.code || "") ? "" : (e.message || "");
-      showGate("m-denied"); return "denied";
+      if (/admin-restricted|user-disabled|user-not-found/.test(e.code || "")) { $("m-denied-why").textContent = ""; showGate("m-denied"); return "denied"; }
+      console.warn("sign-in link", e.code || e); $("m-signin-err").textContent = T.linkFailed;   // used, expired or for another address: offer a new one
     });
   }
   if ((await finishing) === "denied") return;
@@ -100,7 +98,7 @@ async function boot() {
     const t = await user.getIdTokenResult(true);
     const role = t.claims.role, staff = STAFF.includes(role);
     if (role !== "member" && !staff) { $("m-denied-why").textContent = ""; return showGate("m-denied"); }
-    const tenant = typeof t.claims.tenant === "string" ? t.claims.tenant : staff ? "lbi" : null;
+    const tenant = typeof t.claims.tenant === "string" ? t.claims.tenant : staff ? T.id : null;
     if (!tenant) { $("m-denied-why").textContent = T.noCompany || ""; return showGate("m-denied"); }
     Object.assign(ctx, { user, role, tenant, staff });
     $("m-who").textContent = user.email;

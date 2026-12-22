@@ -2,14 +2,15 @@
 // docs), the files in Storage (tenants/{company}/uploads/{doc}/{file}); the rules let a member touch only their own
 // company. The ingest service turns each file into Markdown, search passages and graph links; a document's text is
 // read back through the chat service (/docs/{id}), never straight from the private bucket.
-import { esc, render, fmtDate } from "./md.js?v=5e35ee4ced";
-import * as chat from "./chat.js?v=5e35ee4ced";
+import { esc, render, fmtDate } from "./md.js?v=7c6534b07a";
+import * as chat from "./chat.js?v=7c6534b07a";
 
 const EXT = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword",
   odt: "application/vnd.oasis.opendocument.text", rtf: "application/rtf", txt: "text/plain", md: "text/markdown" };
 const MAX = 20 * 1024 * 1024;
 const S = { folders: null, docs: null, stop: null, tenant: null, parts: [], progress: {} };
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(15)), (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+const links = (g, T) => g.site || g[T.id] || [];   // records written before the core used the hub's id as the field name
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 
 function watch(ctx) {
@@ -143,7 +144,7 @@ async function docView(ctx, main, id) {
   const ask = main.querySelector("#m-ask-doc"); if (ask) ask.addEventListener("click", () => chat.prefill(fill(T.askAboutPrefix, { title: d.name })));
   const g = await ctx.F.getDoc(ctx.F.doc(ctx.db, `tenants/${ctx.tenant}/graph/${id}`)).catch(() => null), gd = g && g.exists() ? g.data() : {};
   const rel = document.getElementById("m-related");
-  if (rel && d.status === "ready") rel.innerHTML = `<section><h3>${esc(T.relatedLbi)}</h3>${(gd.lbi || []).length ? `<ul>${gd.lbi.map((l) => `<li><a href="#/read${esc(l.path)}">${esc(l.title)}</a></li>`).join("")}</ul>` : `<p class="m-empty">${esc(T.noRelated)}</p>`}
+  if (rel && d.status === "ready") rel.innerHTML = `<section><h3>${esc(T.relatedSite)}</h3>${links(gd, T).length ? `<ul>${links(gd, T).map((l) => `<li><a href="#/read${esc(l.path)}">${esc(l.title)}</a></li>`).join("")}</ul>` : `<p class="m-empty">${esc(T.noRelated)}</p>`}
       ${(gd.topics || []).length ? `<p class="m-tags"><span>${esc(T.topics)}:</span> ${gd.topics.map((t) => `<span class="m-chip">${esc(t.tag)}</span>`).join(" ")}</p>` : ""}</section>
     <section><h3>${esc(T.relatedYours)}</h3>${(gd.docs || []).length ? `<ul>${gd.docs.map((x) => `<li><a href="#/uploads/doc/${esc(x.id)}">${esc(x.name)}</a></li>`).join("")}</ul>` : `<p class="m-empty">${esc(T.noRelated)}</p>`}</section>`;
   if (d.status !== "ready") return;
@@ -154,7 +155,7 @@ async function docView(ctx, main, id) {
   body.innerHTML = j.md ? render(j.md) : `<p class="m-empty">${esc(T.notReady)}</p>`;
 }
 
-// The company's map: its documents, the LBI pages and topics they link to. A small force layout, drawn once.
+// The company's map: its documents, the site's pages and topics they link to. A small force layout, drawn once.
 async function mapView(ctx, main) {
   const T = ctx.T, ready = S.docs.filter((d) => d.status === "ready");
   main.innerHTML = `<p class="m-back"><a href="#/uploads">← ${esc(T.allDocuments)}</a></p>` + head(ctx, T.graphTitle) + `<p class="lede">${esc(T.graphLede)}</p><div class="m-map" id="m-map"><p class="status">…</p></div>`;
@@ -163,7 +164,7 @@ async function mapView(ctx, main) {
   const node = (key, o) => { if (!nodes.has(key)) nodes.set(key, { key, x: Math.random() * 600 - 300, y: Math.random() * 400 - 200, vx: 0, vy: 0, ...o }); return key; };
   for (const [d, g] of graphs) {
     const a = node("d:" + d.id, { kind: "doc", label: d.name, href: "#/uploads/doc/" + d.id });
-    for (const l of g.lbi || []) edges.push([a, node("p:" + l.path, { kind: "page", label: l.title, href: "#/read" + l.path })]);
+    for (const l of links(g, T)) edges.push([a, node("p:" + l.path, { kind: "page", label: l.title, href: "#/read" + l.path })]);
     for (const t of g.topics || []) edges.push([a, node("t:" + t.tag, { kind: "topic", label: t.tag })]);
     for (const x of g.docs || []) if (a < "d:" + x.id) edges.push([a, node("d:" + x.id, { kind: "doc", label: x.name, href: "#/uploads/doc/" + x.id })]);
   }

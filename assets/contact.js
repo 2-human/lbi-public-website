@@ -1,20 +1,12 @@
 /*
- * LBI Consulting design proposal: sends the contact form to the staff hub's CRM inbox (Firestore hubs/lbi/inbox in
- * project lbi-consulting-hub). The rules accept one entry of exactly this shape and let nobody read it back; the
- * onInbox function files it into the CRM (People, Submissions, Activity) and deletes it.
+ * Sends the website's contact form to the staff hub's CRM inbox (Firestore hubs/{hub}/inbox). The rules accept one entry of
+ * exactly this shape and let nobody read it back; the onInbox function files it into the CRM and deletes it.
  * Firebase (and App Check, once its key is set) load only when someone sends the form, so a page view loads no
- * third-party code. Pattern: 2human-admin/public/website/assets/contact.js.
+ * third-party code. The site's builder writes this file with contact/build.mjs, which fills in the hub's settings.
  */
 (function () {
   var SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
-  var CONFIG = {   // the "lbi hub" web app (public by design)
-    apiKey: "AIzaSyD3s7QFj-0K6lw2Fv2xQxrdN4ZqxB2eOc4",
-    authDomain: "lbi-consulting-hub.firebaseapp.com",
-    projectId: "lbi-consulting-hub",
-    storageBucket: "lbi-consulting-hub.firebasestorage.app",
-    messagingSenderId: "77504637917",
-    appId: "1:77504637917:web:9e1c197337ecb0799b6434"
-  };
+  var CONFIG = {"apiKey":"AIzaSyD3s7QFj-0K6lw2Fv2xQxrdN4ZqxB2eOc4","authDomain":"lbi-consulting-hub.firebaseapp.com","projectId":"lbi-consulting-hub","storageBucket":"lbi-consulting-hub.firebasestorage.app","messagingSenderId":"77504637917","appId":"1:77504637917:web:9e1c197337ecb0799b6434"};   // the hub's web app (public by design)
   var APP_CHECK_SITE_KEY = "";   // reCAPTCHA Enterprise key; empty until App Check is registered for this site
   var PATH = "hubs/lbi/inbox";
 
@@ -35,7 +27,7 @@
     return connect().then(function (c) {
       var rec = {
         name: f.name, email: f.email, organization: f.organization, message: f.message,
-        page: location.pathname.slice(0, 300), lang: "en-GB", consent: f.consent === true, createdAt: c.fs.serverTimestamp()
+        page: location.pathname.slice(0, 300), lang: document.documentElement.lang.slice(0, 10), consent: f.consent === true, createdAt: c.fs.serverTimestamp()
       };
       Object.keys(rec).forEach(function (k) { if (rec[k] === "" || rec[k] == null) delete rec[k]; });   // only filled fields
       return c.fs.setDoc(c.fs.doc(c.fs.collection(c.db, PATH)), rec);
