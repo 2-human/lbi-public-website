@@ -233,3 +233,11 @@
 .m-main h1{text-transform:none}
 .m-group>span,.m-sources h3{text-transform:none;letter-spacing:0;font-size:14px}
 .m-access{font-size:14px;color:var(--muted)}
+.m-next{margin-top:44px;padding-top:26px;border-top:1px solid var(--line);max-width:760px}
+.m-next h2{font:var(--m-weight,600) 22px/1.25 var(--serif);margin:0 0 4px}
+.m-next .m-muted{margin:0}
+.m-next ul{list-style:none;margin:14px 0 0;padding:0}
+.m-next li{padding:14px 0;border-bottom:1px solid var(--line)}
+.m-next li a{font-weight:600;overflow-wrap:anywhere}
+.m-next li span{margin-left:10px;font-size:12px;color:var(--muted)}
+.m-next li p{margin:4px 0 0;font-size:14px;color:var(--muted)}

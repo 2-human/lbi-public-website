@@ -3,8 +3,8 @@
 //   { key, label, types: [..] } pieces of those types · { video: true } pieces with a video
 //   { library: true } the member library, or one kind of it with "kind"
 // A piece with page: true is a page of this site and opens here; any other piece shows its summary and links out.
-import { esc, fmtDate, render } from "./md.js?v=7c6534b07a";
-import * as chat from "./chat.js?v=7c6534b07a";
+import { esc, fmtDate, render } from "./md.js?v=be92511405";
+import * as chat from "./chat.js?v=be92511405";
 
 let index = null;
 const items = (ctx) => index ||= fetch(ctx.SITE + "members/resources.json").then((r) => r.json()).then((j) => j.items);
@@ -50,8 +50,14 @@ export async function read(ctx, main, path) {
   main.innerHTML = `${back}<article class="m-read"><h1>${esc(it.title)}</h1>
     <div class="meta"><span>${esc(it.label)}</span>${it.date ? `<time>${fmtDate(it.date)}</time>` : ""}${it.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
     ${it.summary ? `<p class="lede">${esc(it.summary)}</p>` : ""}<p class="m-muted">${esc(it.paid ? T.paidNote : own ? T.summaryNote : "")}</p>
-    <div class="m-read-actions"><a class="btn btn-primary" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(own ? T.readOn : T.openIt)}</a>${own && !it.paid ? `<button class="btn btn-ghost" type="button" id="m-ask-about">${esc(T.askAbout)}</button>` : ""}</div></article>`;
+    <div class="m-read-actions"><a class="btn btn-primary" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(own ? T.readOn : T.openIt)}</a>${own && !it.paid ? `<button class="btn btn-ghost" type="button" id="m-ask-about">${esc(T.askAbout)}</button>` : ""}</div></article>${relatedList(ctx, it, all)}`;
   askAbout(ctx, main, it.title);
+}
+// what to read next: other pieces of this site, each with the reason (core/topics/map.mjs)
+function relatedList(ctx, it, all) {
+  const T = ctx.T, list = (it.related || []).map((r) => ({ ...r, to: all.find((i) => i.path === r.path) })).filter((r) => r.to);
+  return !list.length ? "" : `<section class="m-next" aria-labelledby="m-next-title"><h2 id="m-next-title">${esc(T.relatedTitle)}</h2><p class="m-muted">${esc(T.relatedNote)}</p><ul>${list.map((r) =>
+    `<li><a href="#/read${esc(r.path)}">${esc(r.to.title)}</a>${T.relatedKinds[r.kind] ? `<span>${esc(T.relatedKinds[r.kind])}</span>` : ""}<p>${esc(r.why)}</p></li>`).join("")}</ul></section>`;
 }
 const askAbout = (ctx, main, title) => main.querySelector("#m-ask-about")?.addEventListener("click", () => chat.prefill(ctx.T.askAboutPrefix.replace("{title}", title)));
 
@@ -71,7 +77,7 @@ async function readPage(ctx, main, it, S, back, all) {
   });
   main.innerHTML = `${back}<article class="m-read"><p class="eyebrow">${esc(S.label)}</p><h1>${esc(title)}</h1>
     <div class="meta">${it.date ? `<time>${fmtDate(it.date)}</time>` : ""}${(it.tags || []).slice(0, 4).map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-    <div class="m-read-actions"><button class="btn btn-primary" type="button" id="m-ask-about">${esc(T.askAbout)}</button></div><div id="m-article"></div></article>`;
+    <div class="m-read-actions"><button class="btn btn-primary" type="button" id="m-ask-about">${esc(T.askAbout)}</button></div><div id="m-article"></div></article>${relatedList(ctx, it, all)}`;
   main.querySelector("#m-article").append(...article.childNodes); askAbout(ctx, main, title);
   // a video player loads only after a click, as on the site
   main.querySelectorAll(".embed-slot[data-embed]").forEach((slot) => slot.querySelector("button")?.addEventListener("click", () => {
