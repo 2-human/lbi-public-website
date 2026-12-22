@@ -3,7 +3,7 @@
 // or the assistant, simply appears here with their name on it. The conversation document carries the state shown:
 //   mode "host"    a host is in the thread; pending.dueAt is when the assistant answers if no host has
 //   claim          the assistant is writing · feedback { on, state }: the question under the assistant's answer
-import { $, esc, render, sourceCards, norm } from "./md.js?v=c8762a4e13";
+import { $, esc, render, sourceCards, norm } from "./md.js?v=85aaa15032";
 
 let ctx, T, convId = null, unsub = null, unsubConv = null, msgs = [], conv = null, live = null, busy = false, tick = null, skew = 0;
 const narrow = window.matchMedia("(max-width:900px)"), CLAIM_MS = 150000;

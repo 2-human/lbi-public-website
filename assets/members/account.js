@@ -1,6 +1,6 @@
 // Account: Profile, Access, Billing. Everything comes from the chat service's /account, for the signed-in member's own
 // company only (the token's tenant). Plans are recorded by the staff in the hub; no payments are taken.
-import { esc, fmtDate } from "./md.js?v=c8762a4e13";
+import { esc, fmtDate } from "./md.js?v=85aaa15032";
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const size = (b) => (b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + " GB" : b >= 1024 ** 2 ? (b / 1024 ** 2).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 const T = JSON.parse(document.getElementById("m-text").textContent);

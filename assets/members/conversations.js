@@ -1,6 +1,6 @@
 // Conversations: every thread the member has had, newest first (live), and one thread read in full with who wrote what.
-import { $, esc, render, sourceCards, fmtWhen, norm } from "./md.js?v=c8762a4e13";
-import * as chat from "./chat.js?v=c8762a4e13";
+import { $, esc, render, sourceCards, fmtWhen, norm } from "./md.js?v=85aaa15032";
+import * as chat from "./chat.js?v=85aaa15032";
 
 let threads = [], ready = null;
 export function watch(ctx) {
